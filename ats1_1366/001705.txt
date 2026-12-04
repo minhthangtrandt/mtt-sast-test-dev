@@ -1,0 +1,61 @@
+# Given literal classical-only flags, when scanning launch config, then report them.
+# {must_match}
+ENV JAVA_TOOL_OPTIONS="-Djdk.tls.namedGroups=x25519,secp256r1"
+# {must_match}
+java -Djdk.tls.namedGroups='secp384r1' -jar app.jar
+# {must_match}
+java -Djdk.tls.namedGroups="x25519, secp256r1" -jar app.jar
+# {must_match}
+args: ["-Djdk.tls.namedGroups=secp384r1", "-jar", "app.jar"]
+# {must_match}
+<argLine>-Djdk.tls.namedGroups=x25519,secp256r1</argLine>
+# {must_match}
+<jvmArguments>-Djdk.tls.namedGroups=ffdhe2048</jvmArguments>
+# {must_match}
+jvmArgs '-Djdk.tls.namedGroups=x25519,secp256r1'
+# {must_match}
+org.gradle.jvmargs=-Xmx2g -Djdk.tls.namedGroups=x25519
+# {must_match}
+ExecStart=/usr/bin/java -Djdk.tls.namedGroups=x25519 -jar app.jar
+
+# Given any hybrid group, when scanning launch config, then do not report it.
+# {must_not_match}
+ENV JAVA_OPTS="-Djdk.tls.namedGroups=X25519MLKEM768,x25519"
+# {must_not_match}
+java -Djdk.tls.namedGroups=x25519,SecP256r1MLKEM768
+# {must_not_match}
+java -Djdk.tls.namedGroups='x25519, SecP384r1mLkEm1024'
+# {must_not_match}
+java -Djdk.tls.namedGroups="x25519, X25519MLKEM768, secp256r1"
+
+# Given interpolated values, when scanning launch config, then skip them entirely.
+# {must_not_match}
+java -Djdk.tls.namedGroups=$GROUPS
+# {must_not_match}
+java -Djdk.tls.namedGroups=${GROUPS:-x25519}
+# {must_not_match}
+java -Djdk.tls.namedGroups=x25519,$GROUPS
+# {must_not_match}
+java -Djdk.tls.namedGroups=x25519${EXTRA_GROUPS}
+# {must_not_match}
+java -Djdk.tls.namedGroups="x25519,${EXTRA_GROUPS}"
+# {must_not_match}
+java -Djdk.tls.namedGroups={{ .Values.namedGroups }}
+# {must_not_match}
+java -Djdk.tls.namedGroups=x25519,{{ .Values.extraGroups }}
+# {must_not_match}
+java -Djdk.tls.namedGroups=secp256r1,@groups@
+# {must_not_match}
+java -Djdk.tls.namedGroups="x25519"${EXTRA_GROUPS}
+# {must_not_match}
+java -Djdk.tls.namedGroups=
+# {must_not_match}
+java -Djdk.tls.otherGroups=x25519
+
+# Given commented-out flags, when scanning launch config, then do not report them.
+# {must_not_match}
+# java -Djdk.tls.namedGroups=x25519
+# {must_not_match}
+// jvmArgs '-Djdk.tls.namedGroups=x25519'
+# {must_not_match}
+<!-- <argLine>-Djdk.tls.namedGroups=x25519</argLine> -->
